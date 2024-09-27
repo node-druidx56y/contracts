@@ -16,12 +16,16 @@
         }
     },
     "v3": {
-        "deploy": false
+        "deploy": false,
+        "UniswapV3Factory": {
+            "deploy": true
+        }
     },
     "utils": {
         "deploy": false
     },
     "external_dependencies": {
-        "weth": "0x0000000000000000000000000000000000000000"
+        "weth": "0x0000000000000000000000000000000000000000",
+        "weth9": "0x0000000000000000000000000000000000000000"
     }
 }
