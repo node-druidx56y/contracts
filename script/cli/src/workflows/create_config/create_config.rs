@@ -1,5 +1,5 @@
 use crate::errors;
-use crate::screens::config::protocol_selection::ProtocolSelectionScreen;
+use crate::screens::create_config::protocol_selection::ProtocolSelectionScreen;
 use crate::screens::shared::chain_id::ChainIdScreen;
 use crate::screens::shared::rpc_url::RpcUrlScreen;
 use crate::state_manager::STATE_MANAGER;
@@ -38,7 +38,7 @@ impl Workflow for CreateConfigWorkflow {
     }
 
     fn handle_error(&mut self, error: Box<dyn std::error::Error>) -> WorkflowResult {
-        errors::log(&self.current_screen.to_string());
+        errors::log(self.current_screen.to_string());
         match self.current_screen {
             2 => {
                 if error.downcast_ref::<errors::ConnectionError>().is_some() {
