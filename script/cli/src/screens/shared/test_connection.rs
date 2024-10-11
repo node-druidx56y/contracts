@@ -1,16 +1,10 @@
-use std::borrow::Borrow;
-
 use crate::constants;
 use crate::errors::ConnectionError;
 use crate::libs::web3::Web3Lib;
 use crate::screens::screen_manager::{Screen, ScreenResult};
-use crate::screens::types::select::SelectComponent;
-use crate::screens::types::text_input::TextInputComponent;
 use crate::state_manager::STATE_MANAGER;
 use crate::ui::{get_spinner_frame, Buffer};
 use crossterm::event::Event;
-use regex::Regex;
-use std::io::Write;
 use std::sync::{Arc, Mutex};
 
 // Tests the connection to the rpc url, fails if the connection is not successful or the chain id doesn't match the expected chain id
@@ -67,7 +61,8 @@ impl TestConnectionScreen {
                 }
             } else {
                 *connection_status.lock().unwrap() = ConnectionStatus::Failed;
-                *connection_error_message.lock().unwrap() = "Connection failed".to_string();
+                *connection_error_message.lock().unwrap() =
+                    chain_id_result.err().unwrap().to_string();
             }
         });
 
@@ -76,16 +71,14 @@ impl TestConnectionScreen {
 }
 
 impl Screen for TestConnectionScreen {
-    fn render_content(&self, buffer: &mut Buffer) {
+    fn render_content(&self, buffer: &mut Buffer) -> Result<(), Box<dyn std::error::Error>> {
         if *self.connection_status.lock().unwrap() == ConnectionStatus::Pending {
             buffer.append_row_text(&format!("{} Testing connection\n", get_spinner_frame()));
             buffer.append_row_text(&format!("RPC URL: {}\n", self.rpc_url));
         } else if *self.connection_status.lock().unwrap() == ConnectionStatus::Success {
             buffer.append_row_text("Connection successful\n");
-            buffer.append_row_text_color(
-                &"> Press any key to continue\n",
-                constants::SELECTION_COLOR,
-            );
+            buffer
+                .append_row_text_color(&"> Press any key to continue", constants::SELECTION_COLOR);
         } else if *self.connection_status.lock().unwrap() == ConnectionStatus::Failed {
             buffer.append_row_text("Connection failed\n");
             buffer.append_row_text(&format!(
@@ -95,6 +88,7 @@ impl Screen for TestConnectionScreen {
             buffer
                 .append_row_text_color(&"> Press any key to try again", constants::SELECTION_COLOR);
         }
+        Ok(())
     }
 
     fn handle_input(&mut self, _: Event) -> Result<ScreenResult, Box<dyn std::error::Error>> {
@@ -111,7 +105,7 @@ impl Screen for TestConnectionScreen {
         Ok(ScreenResult::Continue)
     }
 
-    fn execute(&mut self) {
-        // nothing to execute
+    fn execute(&mut self) -> Result<(), Box<dyn std::error::Error>> {
+        Ok(())
     }
 }
