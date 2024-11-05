@@ -73,7 +73,11 @@ impl Workflow for RegisterContractWorkflow {
 impl RegisterContractWorkflow {
     fn get_screen(&self) -> Result<WorkflowResult, Box<dyn std::error::Error>> {
         match self.current_screen {
-            1 => return Ok(WorkflowResult::NextScreen(Box::new(ChainIdScreen::new()))),
+            1 => {
+                return Ok(WorkflowResult::NextScreen(Box::new(ChainIdScreen::new(
+                    None,
+                ))))
+            }
             2 => return get_rpc_url_screen(),
             3 => {
                 return Ok(WorkflowResult::NextScreen(Box::new(
